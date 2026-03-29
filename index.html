@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de Préstamos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #f0f4f8;
+    --surface:   #ffffff;
+    --card:      #ffffff;
+    --border:    #d6e4f0;
+    --accent:    #6ab0de;
+    --accent-dk: #4a93c8;
+    --accent-lt: #ddeef9;
+    --mint:      #7ecdb8;
+    --mint-lt:   #d8f2ec;
+    --rose:      #f28b8b;
+    --rose-lt:   #fde8e8;
+    --gold:      #f5c97a;
+    --gold-lt:   #fef3da;
+    --lavender:  #a89fd8;
+    --lav-lt:    #ede9f8;
+    --text:      #2d3a4a;
+    --subtext:   #6b8099;
+    --muted:     #a0b4c8;
+    --warn:      #e8a87c;
+    --shadow:    rgba(100,140,180,0.13);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 4rem;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 20% 0%, #ddeef9aa 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, #d8f2ec88 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  header { text-align: center; margin-bottom: 2.5rem; animation: fadeDown .6s ease both; }
+  .logo-pill {
+    display: inline-flex; align-items: center; gap: .45rem;
+    background: var(--accent-lt); border: 1.5px solid #b8d9f0;
+    border-radius: 999px; padding: .35rem 1rem;
+    font-size: .72rem; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent-dk); margin-bottom: 1rem;
+  }
+  .logo-pill::before { content: '◈'; font-size: .8rem; }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: var(--text);
+  }
+  h1 span { color: var(--accent-dk); }
+  .subtitle { margin-top: .6rem; color: var(--subtext); font-size: .93rem; font-weight: 300; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 24px; padding: 2.2rem 2rem;
+    width: 100%; max-width: 700px;
+    box-shadow: 0 8px 32px var(--shadow), 0 2px 8px var(--shadow);
+    animation: fadeUp .65s ease both .1s;
+  }
+
+  /* ── INPUTS ── */
+  .top-row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+  .field { flex: 1; min-width: 180px; }
+  label {
+    display: block; font-size: .76rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    color: var(--subtext); margin-bottom: .5rem;
+  }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-prefix {
+    position: absolute; left: 1rem; font-weight: 700;
+    color: var(--accent-dk); font-size: 1rem; pointer-events: none; z-index: 1;
+  }
+  input[type="number"] {
+    width: 100%; background: var(--accent-lt);
+    border: 1.5px solid #b8d9f0; border-radius: 12px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 1.08rem; font-weight: 600;
+    padding: .82rem 1rem .82rem 2.2rem; outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus {
+    border-color: var(--accent-dk);
+    box-shadow: 0 0 0 3px #6ab0de33;
+    background: #fff;
+  }
+  input[type="number"]::placeholder { color: var(--muted); font-weight: 400; }
+
+  /* ── BUTTONS ── */
+  button {
+    font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 600;
+    border: none; border-radius: 12px; cursor: pointer;
+    padding: .82rem 1.2rem; transition: all .18s ease; letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .btn-start {
+    background: var(--accent); color: #fff;
+    padding: .85rem 1.5rem; box-shadow: 0 4px 14px #6ab0de44;
+  }
+  .btn-start:hover { background: var(--accent-dk); transform: translateY(-1px); box-shadow: 0 8px 20px #6ab0de44; }
+  .btn-start:active { transform: translateY(0); }
+
+  .action-bar { display: none; gap: .7rem; margin-top: 1.6rem; flex-wrap: wrap; }
+
+  .btn-add-mes {
+    flex: 1;
+    background: var(--mint-lt); border: 1.5px solid #a8dfd1;
+    color: #3a9680; font-size: .9rem;
+  }
+  .btn-add-mes:hover { background: #c5ecde; box-shadow: 0 4px 14px #7ecdb833; }
+
+  .btn-clear {
+    background: var(--rose-lt); border: 1.5px solid #f5b8b8; color: var(--rose);
+  }
+  .btn-clear:hover { background: #fdd0d0; }
+
+  .btn-share {
+    background: var(--lav-lt); border: 1.5px solid #c8c0ea; color: var(--lavender);
+  }
+  .btn-share:hover { background: #dbd6f4; }
+  .btn-share.copied { background: var(--gold-lt); border-color: #f5d898; color: #b8862a; }
+
+  /* ── SUMMARY BOXES ── */
+  #summary { display: none; margin-top: 1.8rem; animation: fadeUp .4s ease both; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: .8rem; margin-bottom: 1.6rem; }
+
+  .s-box {
+    border-radius: 14px; padding: 1rem .9rem; text-align: center;
+    border: 1.5px solid transparent;
+  }
+  .s-box.blue  { background: var(--accent-lt); border-color: #b8d9f0; }
+  .s-box.warn  { background: #fef0e0;          border-color: #f5d5a8; }
+  .s-box.mint  { background: var(--mint-lt);   border-color: #a8dfd1; }
+  .s-box.highlight {
+    background: linear-gradient(135deg, #ddeef9 0%, #d8f2ec 100%);
+    border-color: var(--accent);
+    box-shadow: 0 4px 16px #6ab0de22;
+    grid-column: span 3;
+  }
+
+  .s-label {
+    font-size: .66rem; font-weight: 600; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--subtext); margin-bottom: .4rem;
+  }
+  .s-value { font-size: 1.05rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .s-box.highlight .s-label { color: var(--accent-dk); }
+  .s-box.highlight .s-value { color: var(--accent-dk); font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+
+  /* ── TABLE ── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: .95rem; color: var(--subtext);
+    margin-bottom: .9rem; letter-spacing: .05em;
+  }
+  .table-wrap { overflow-x: auto; border-radius: 14px; border: 1.5px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  thead tr { background: var(--accent-lt); }
+  thead th {
+    padding: .75rem .85rem; text-align: right;
+    font-size: .67rem; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--accent-dk);
+    border-bottom: 1.5px solid var(--border); white-space: nowrap;
+  }
+  thead th:first-child { text-align: center; }
+  thead th:last-child  { text-align: center; }
+
+  tbody tr { border-bottom: 1px solid #e8f0f8; transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f5f9fd; }
+  tbody tr.paid-off { background: #edfaf5; }
+
+  td {
+    padding: .65rem .85rem; text-align: right;
+    font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap;
+  }
+  td:first-child { text-align: center; color: var(--subtext); font-weight: 700; }
+  td.int-cell  { color: var(--warn); font-weight: 500; }
+  td.saldo-cell { font-weight: 700; }
+  td.saldo-zero { color: var(--mint) !important; }
+  td.saldo-neg  { color: var(--rose) !important; }
+  td.del-cell   { text-align: center; padding: .4rem .5rem; }
+
+  /* ── ABONO INPUT ── */
+  .abono-input {
+    width: 130px;                         /* wider so full number shows */
+    background: var(--accent-lt);
+    border: 1.5px solid #b8d9f0;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem; font-weight: 600;
+    text-align: right;
+    padding: .35rem .7rem;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s, background .18s;
+    -moz-appearance: textfield;
+    min-width: 0;
+  }
+  .abono-input::-webkit-inner-spin-button,
+  .abono-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .abono-input:focus {
+    border-color: var(--accent-dk);
+    box-shadow: 0 0 0 2px #6ab0de33;
+    background: #fff;
+    width: 150px;   /* expand slightly on focus */
+  }
+
+  /* delete btn */
+  .btn-del {
+    background: var(--rose-lt); border: 1px solid #f5c0c0; color: var(--rose);
+    border-radius: 7px; padding: .28rem .55rem; font-size: .75rem;
+    cursor: pointer; transition: all .15s;
+  }
+  .btn-del:hover { background: #fdd0d0; border-color: var(--rose); }
+
+  /* empty state */
+  #empty-state {
+    display: none; text-align: center; padding: 2.2rem 1rem;
+    color: var(--muted); font-size: .9rem;
+  }
+  #empty-state .icon { font-size: 2.2rem; margin-bottom: .6rem; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--mint); color: #fff;
+    font-size: .85rem; font-weight: 600;
+    padding: .65rem 1.5rem; border-radius: 999px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .3s; z-index: 999; white-space: nowrap;
+    box-shadow: 0 4px 16px #7ecdb855;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  hr.divider { border: none; border-top: 1.5px solid var(--border); margin: 1.8rem 0; }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes rowIn    { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+
+  @media (max-width: 520px) {
+    .card { padding: 1.5rem 1rem; }
+    .top-row { flex-direction: column; }
+    .btn-start { width: 100%; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .s-box.highlight { grid-column: span 2; }
+    .abono-input { width: 100px; }
+    .abono-input:focus { width: 115px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-pill">Herramienta Financiera</div>
+  <h1>Calculadora de<br><span>Préstamos</span></h1>
+  <p class="subtitle">5% mensual sobre el saldo · Un mes por cada abono</p>
+</header>
+
+<div class="card">
+
+  <div class="top-row">
+    <div class="field">
+      <label for="monto">Monto prestado</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="monto" placeholder="0.00" min="0" step="any"
+          onkeydown="if(event.key==='Enter') iniciar()" />
+      </div>
+    </div>
+    <button class="btn-start" onclick="iniciar()">Iniciar →</button>
+  </div>
+
+  <div class="action-bar" id="actionBar">
+    <button class="btn-add-mes" onclick="agregarMes()">＋ Agregar mes</button>
+    <button class="btn-share" id="btnShare" onclick="compartir()">⎘ Copiar resumen</button>
+    <button class="btn-clear" onclick="limpiar()">⟳ Reiniciar</button>
+  </div>
+
+  <div id="summary">
+    <hr class="divider" />
+
+    <p class="section-title">— Resumen general</p>
+    <div class="summary-grid">
+      <div class="s-box blue">
+        <div class="s-label">Capital inicial</div>
+        <div class="s-value" id="s-capital">—</div>
+      </div>
+      <div class="s-box warn">
+        <div class="s-label">Interés acumulado</div>
+        <div class="s-value" id="s-interes">—</div>
+      </div>
+      <div class="s-box mint">
+        <div class="s-label">Total abonado</div>
+        <div class="s-value" id="s-abonado">—</div>
+      </div>
+      <div class="s-box highlight">
+        <div class="s-label">💰 Saldo actual a pagar</div>
+        <div class="s-value" id="s-saldo">—</div>
+      </div>
+    </div>
+
+    <p class="section-title">— Desglose mes a mes</p>
+    <div class="table-wrap" id="tableWrap" style="display:none">
+      <table>
+        <thead>
+          <tr>
+            <th>Mes</th>
+            <th>Saldo inicial</th>
+            <th>Interés (5%)</th>
+            <th>Total del mes</th>
+            <th>Abono</th>
+            <th>Saldo final</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty-state">
+      <div class="icon">📋</div>
+      <p>Presiona <strong>"＋ Agregar mes"</strong> para registrar el primer abono</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast">✓ Resumen copiado al portapapeles</div>
+
+<script>
+  const fmt = n => '$' + Number(n).toLocaleString('es-SV', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const num = v => parseFloat(v) || 0;
+
+  let capital = 0;
+  let iniciado = false;
+  let mesCount = 0;
+
+  function iniciar() {
+    const val = num(document.getElementById('monto').value);
+    if (val <= 0) { shake(); return; }
+
+    capital = val;
+    iniciado = true;
+    mesCount = 0;
+    document.getElementById('tbody').innerHTML = '';
+    document.getElementById('actionBar').style.display = 'flex';
+
+    const summary = document.getElementById('summary');
+    summary.style.display = 'block';
+    summary.style.animation = 'none';
+    void summary.offsetWidth;
+    summary.style.animation = 'fadeUp .4s ease both';
+
+    document.getElementById('empty-state').style.display = 'block';
+    document.getElementById('tableWrap').style.display = 'none';
+    recalcular();
+  }
+
+  function agregarMes() {
+    if (!iniciado) return;
+    mesCount++;
+
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('tableWrap').style.display = 'block';
+
+    const tbody = document.getElementById('tbody');
+    const tr = document.createElement('tr');
+    tr.dataset.mes = mesCount;
+    tr.style.animation = 'rowIn .25s ease both';
+    tr.innerHTML = `
+      <td>${mesCount}</td>
+      <td class="col-si">—</td>
+      <td class="col-int int-cell">—</td>
+      <td class="col-tot">—</td>
+      <td>
+        <input type="number" class="abono-input" placeholder="0.00"
+          min="0" step="any"
+          oninput="recalcular()"
+          onkeydown="handleKey(event,${mesCount})" />
+      </td>
+      <td class="col-sf saldo-cell">—</td>
+      <td class="del-cell">
+        <button class="btn-del" onclick="eliminarMes(this)" title="Eliminar">✕</button>
+      </td>`;
+    tbody.appendChild(tr);
+    recalcular();
+
+    setTimeout(() => {
+      tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      tr.querySelector('.abono-input').focus();
+    }, 80);
+  }
+
+  function eliminarMes(btn) {
+    const tr = btn.closest('tr');
+    tr.style.transition = 'opacity .2s, transform .2s';
+    tr.style.opacity = '0'; tr.style.transform = 'translateX(10px)';
+    setTimeout(() => {
+      tr.remove();
+      renumerarMeses();
+      recalcular();
+      if (!document.getElementById('tbody').rows.length) {
+        document.getElementById('empty-state').style.display = 'block';
+        document.getElementById('tableWrap').style.display = 'none';
+      }
+    }, 200);
+  }
+
+  function renumerarMeses() {
+    mesCount = 0;
+    document.querySelectorAll('#tbody tr').forEach((tr, i) => {
+      const n = i + 1; mesCount = n;
+      tr.dataset.mes = n;
+      tr.cells[0].textContent = n;
+      const inp = tr.querySelector('.abono-input');
+      inp.onkeydown = e => handleKey(e, n);
+    });
+  }
+
+  function recalcular() {
+    const rows = document.querySelectorAll('#tbody tr');
+    let saldo = capital, totInt = 0, totAb = 0;
+
+    rows.forEach(tr => {
+      const si    = Math.max(saldo, 0);
+      const int_  = si * 0.05;
+      const total = si + int_;
+      const abono = num(tr.querySelector('.abono-input').value);
+      const sf    = total - abono;
+
+      totInt += int_; totAb += abono; saldo = sf;
+
+      tr.querySelector('.col-si').textContent  = fmt(si);
+      tr.querySelector('.col-int').textContent = fmt(int_);
+      tr.querySelector('.col-tot').textContent = fmt(total);
+
+      const sfEl = tr.querySelector('.col-sf');
+      sfEl.textContent = fmt(sf);
+      sfEl.className = 'col-sf saldo-cell';
+      if (sf <= 0) sfEl.classList.add('saldo-zero');
+      tr.classList.toggle('paid-off', sf <= 0);
+    });
+
+    document.getElementById('s-capital').textContent = fmt(capital);
+    document.getElementById('s-interes').textContent = fmt(totInt);
+    document.getElementById('s-abonado').textContent = fmt(totAb);
+    document.getElementById('s-saldo').textContent   = fmt(Math.max(saldo, 0));
+  }
+
+  function handleKey(e, mes) {
+    if (e.key === 'Enter') {
+      const next = document.querySelector(`[data-mes="${mes+1}"] .abono-input`);
+      if (next) next.focus(); else agregarMes();
+    }
+  }
+
+  function limpiar() {
+    document.getElementById('monto').value = '';
+    document.getElementById('summary').style.display = 'none';
+    document.getElementById('actionBar').style.display = 'none';
+    document.getElementById('tbody').innerHTML = '';
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('tableWrap').style.display = 'none';
+    const btn = document.getElementById('btnShare');
+    btn.classList.remove('copied'); btn.textContent = '⎘ Copiar resumen';
+    capital = 0; iniciado = false; mesCount = 0;
+    document.getElementById('monto').focus();
+  }
+
+  function compartir() {
+    if (!iniciado) return;
+    const rows = document.querySelectorAll('#tbody tr');
+
+    // Encabezado
+    const lineas = [
+      '📊 *RESUMEN DE PRÉSTAMO*',
+      '',
+      `💵 Capital:  ${document.getElementById('s-capital').textContent}`,
+      `📈 Interés:  ${document.getElementById('s-interes').textContent}`,
+      `✅ Abonado:  ${document.getElementById('s-abonado').textContent}`,
+      `🔴 *SALDO:   ${document.getElementById('s-saldo').textContent}*`,
+      '',
+      '📅 *Detalle por mes:*',
+      '',
+    ];
+
+    // Una línea por mes, sin columnas alineadas
+    rows.forEach(tr => {
+      const mes   = tr.dataset.mes;
+      const si    = tr.querySelector('.col-si').textContent;
+      const int_  = tr.querySelector('.col-int').textContent;
+      const abono = num(tr.querySelector('.abono-input').value);
+      const sf    = tr.querySelector('.col-sf').textContent;
+      const pagado = sf === fmt(0) || parseFloat(sf.replace(/[^0-9.-]/g,'')) <= 0;
+
+      lineas.push(
+        `*Mes ${mes}*`,
+        `  Saldo inicial: ${si}`,
+        `  Interés (5%): ${int_}`,
+        `  Abono: ${abono > 0 ? fmt(abono) : 'Sin abono'}`,
+        `  Saldo final: ${sf}${pagado ? ' ✅ Saldado' : ''}`,
+        '',
+      );
+    });
+
+    lineas.push('_Calculado con Calculadora de Préstamos_');
+
+    const texto = lineas.join('\n');
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = texto; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta); showCopied();
+    };
+    navigator.clipboard ? navigator.clipboard.writeText(texto).then(showCopied).catch(fallback) : fallback();
+  }
+
+  function showCopied() {
+    const btn = document.getElementById('btnShare');
+    btn.classList.add('copied'); btn.textContent = '✓ ¡Copiado!';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '⎘ Copiar resumen'; }, 3000);
+    const t = document.getElementById('toast');
+    t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function shake() {
+    const c = document.querySelector('.card');
+    const steps = [9,-9,6,-4,0]; let i = 0;
+    const go = () => { if(i<steps.length){c.style.transform=`translateX(${steps[i++]}px)`;setTimeout(go,70);}else{c.style.transform='';} };
+    go();
+  }
+</script>
+</body>
+</html>
